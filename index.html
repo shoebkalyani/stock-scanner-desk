@@ -71,22 +71,22 @@ header{flex-wrap:nowrap;align-items:center;gap:10px}header>div{min-width:0}
 header svg.logo{flex:none;width:62px;height:62px;filter:none}
 @media(max-width:719px){h1{font-size:clamp(1.3rem,6.4vw,2rem)}.kicker{letter-spacing:.26em;font-size:.68rem}}
 @media(min-width:720px){header svg.logo{width:96px;height:96px}}
-</style></head><body><main>
+</style><style>.disc{font-size:.95rem;line-height:1.65;color:var(--ink)}.disc h4{margin:0 0 8px;font-size:1rem;color:var(--gold)}.disc p{margin:0 0 10px}</style><style>.cp{margin-left:8px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--dim);font-size:.72rem;vertical-align:middle;min-width:34px}.cp svg{display:inline-block;vertical-align:middle}.cp:hover{color:var(--gold)}</style></head><body><main>
 <header><div><div class="kicker">NSE SWING TRADING</div><h1>Stock Scanner Desk</h1><div class="by">-by <b>Shoeb Kalyani</b></div><small id="date">Loading…</small></div><svg class="logo" viewBox="0 0 104 104" fill="none" role="img" aria-label="Stock Scanner Desk logo"><rect x="1" y="1" width="102" height="102" rx="22" fill="#0b0e14" stroke="#222a3a"/><circle cx="46" cy="46" r="30" stroke="#7fb0ff" stroke-width="5"/><path d="M69 69L87 87" stroke="#7fb0ff" stroke-width="9" stroke-linecap="round"/><path d="M34 42V66M46 34V60M58 26V50" stroke="#3ddc97" stroke-width="2.5" stroke-linecap="round"/><g fill="#3ddc97"><rect x="30" y="48" width="8" height="12" rx="1.5"/><rect x="42" y="40" width="8" height="13" rx="1.5"/><rect x="54" y="31" width="8" height="13" rx="1.5"/></g></svg></header>
 <div class="row" id="stats"></div>
 <nav class="tabs"><button data-t="vcp">VCP</button><button data-t="near">52W high</button><button data-t="multi">Multi-year</button><button data-t="ipo">IPO base</button><button data-t="rs">RS leaders</button><button data-t="watch">Watchlist</button></nav><div class="row"><input id="q" placeholder="Search symbol"></div>
-<div class="row"><label><input type="checkbox" id="strong" checked> Only fundamentally strong stocks</label></div>
 <div class="card" id="detail" hidden></div>
 <div class="wrap"><table id="tb"></table></div>
-<p class="disc">Educational tool only, not investment advice or a recommendation to buy or sell. Free data can be delayed or wrong, so verify on your broker’s chart. Trading can lose money, and you are responsible for your own decisions.</p>
+<section class="disc"><h4>Disclaimer</h4>
+<p>This scanner is for <b>education and observation only</b>. It picks stocks using price and volume patterns (technical analysis). It does not check a company’s business or finances, and a listed stock is not a recommendation to buy or sell.</p>
+<p>Treat each name as a stock to <b>watch and study</b>. Before considering it, check that the company has <b>good fundamentals</b>, such as steady profits, growing sales and manageable debt.</p>
+<p>Chart patterns can fail, and you can lose money. Data may be delayed or wrong, so verify it with your broker. Consult a SEBI-registered investment adviser if you need advice. You are responsible for your own decisions.</p></section>
 </main><script>
 const $=i=>document.getElementById(i);let D,tab="vcp",W=[];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-W=load("watch",[]);$("strong").onchange=()=>{draw();$("detail").hidden=true};
-function rows(){const all=new Map([...(D.ipo||[]),...D.rs,...(D.near||[]),...(D.multi||[]),...D.vcp].map(r=>[r.Symbol,r]));
+W=load("watch",[]);function rows(){const all=new Map([...(D.ipo||[]),...D.rs,...(D.near||[]),...(D.multi||[]),...D.vcp].map(r=>[r.Symbol,r]));
  let l=tab=="watch"?W.map(s=>all.get(s)||{Symbol:s}):D[tab]||[];
- if($("strong").checked&&!["rs","watch"].includes(tab))l=l.filter(r=>r.Fund=="Strong");
  return l.filter(r=>r.Symbol.includes($("q").value.toUpperCase()))}
 const NAME={"Margin%":"Profit margin","Sales%":"Sales growth","Profit%":"Profit growth",Fund:"Fundamentals",BaseWeeks:"Base (weeks)","Depth%":"Base depth",High52:"52w high",BaseYears:"Base (years)",Pivot:"Breakout level","Above%":"Vs level",VolX:"Volume (x avg)","FromHigh%":"From 52w high","Risk%":"Risk","Target_2R":"Target (2R)",RS:"RS rating",chart:"60-day trend"};
 let sortKey=null,dir=-1;
@@ -96,14 +96,18 @@ function cell(r,c){if(c=="chart")return spark(r.chart);const v=r[c];if(v==null||
  if(c=="RS"||c=="Status")return `<span class="tag">${v}</span>`;
  if(c.endsWith("%"))return v+"%";
  return typeof v=="number"?v.toLocaleString("en-IN"):v}
+const COPY='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+function copy(b,t){
+ const done=ok=>{b.innerHTML=ok?"✓ Copied":"Not copied";setTimeout(()=>b.innerHTML=COPY,1200)};
+ const old=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch{}a.remove();done(ok)};
+ navigator.clipboard?navigator.clipboard.writeText(t).then(()=>done(true),old):old()}
 function draw(){if(!D)return;
  document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
  const cols=tab=="vcp"?["chart","Status","RS","Close","Contractions","Pivot","Entry","Stop","Risk%","Target_2R"]:tab=="near"?["chart","Status","RS","Close","High52","FromHigh%","VolX"]:tab=="multi"?["chart","Status","RS","Close","Pivot","Above%","BaseYears","Lookback","VolX"]:["chart","RS","Close","FromHigh%"];
  if(tab=="ipo")cols.splice(0,cols.length,"chart","Status","Close","Pivot","Above%","BaseWeeks","Depth%");
- if(!["rs","watch"].includes(tab))cols.push("Fund","ROE%","Margin%","Sales%","Profit%");
  let l=rows();if(sortKey)l=[...l].sort((a,b)=>dir*((a[sortKey]??-1e9)>(b[sortKey]??-1e9)?1:-1));
- const empty=tab=="vcp"?'No stock passes every VCP rule today (try unticking “Only fundamentally strong stocks”). Waiting is a position too.<br>See <b>RS leaders</b> for strong stocks to follow.':tab=="watch"?"Tap ☆ on any stock to add it here.":"No match. Untick “Only fundamentally strong stocks” to see all.";
- $("tb").innerHTML=l.length?`<thead><tr><th>★</th><th data-k="Symbol">Symbol</th>${cols.map(c=>`<th data-k="${c}">${NAME[c]||c}${sortKey==c?(dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>${l.map(r=>`<tr data-s="${r.Symbol}"><td class="star">${W.includes(r.Symbol)?"★":"☆"}</td><td class="sym"><b>${r.Symbol}</b></td>${cols.map(c=>`<td data-l="${NAME[c]||c}">${cell(r,c)}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tr><td class="empty">${empty}</td></tr>`}
+ const empty=tab=="vcp"?'No stock passes every VCP rule today. Waiting is a position too.<br>See <b>RS leaders</b> for strong stocks to follow.':tab=="watch"?"Tap ☆ on any stock to add it here.":"No match.";
+ $("tb").innerHTML=l.length?`<thead><tr><th>★</th><th data-k="Symbol">Symbol</th>${cols.map(c=>`<th data-k="${c}">${NAME[c]||c}${sortKey==c?(dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>${l.map(r=>`<tr data-s="${r.Symbol}"><td class="star">${W.includes(r.Symbol)?"★":"☆"}</td><td class="sym"><b>${r.Symbol}</b><button type="button" class="cp" aria-label="Copy ${r.Symbol}" title="Copy">${COPY}</button></td>${cols.map(c=>`<td data-l="${NAME[c]||c}">${cell(r,c)}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tr><td class="empty">${empty}</td></tr>`}
 function show(s){const r=[...D.vcp,...(D.multi||[]),...(D.near||[]),...(D.ipo||[]),...D.rs].find(x=>x.Symbol==s);if(!r)return;
  const row=document.querySelector(`tr[data-s="${s}"]`);if(!row)return;
  const was=row.nextElementSibling?.className=="exp";document.querySelector("tr.exp")?.remove();if(was)return;
@@ -128,6 +132,7 @@ function show(s){const r=[...D.vcp,...(D.multi||[]),...(D.near||[]),...(D.ipo||[
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
 $("q").oninput=draw;
 $("tb").onclick=e=>{const h=e.target.closest("th[data-k]");if(h){const k=h.dataset.k;if(k!="chart"){dir=sortKey==k?-dir:-1;sortKey=k;draw()}return}const tr=e.target.closest("tr[data-s]");if(!tr)return;const s=tr.dataset.s;
+ const cp=e.target.closest(".cp");if(cp){copy(cp,s);return}
  if(e.target.className=="star"){W=W.includes(s)?W.filter(x=>x!=s):[...W,s];save("watch",W);draw()}else show(s)};
 fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{D=j;
  $("date").textContent=`Data up to ${D.date} · ${D.scanned} stocks scanned`;

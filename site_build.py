@@ -1,5 +1,5 @@
 """Runs the VCP scan and writes site/data.json for the website."""
-import json, shutil, os, time
+import json, shutil, os
 import pandas as pd
 import yfinance as yf
 import vcp_scanner as v
@@ -106,38 +106,6 @@ for s, d in data.items():
 leaders = [item(s, {"FromHigh%": round(float(100 * (data[s].Close.iloc[-1] / data[s].High.tail(252).max() - 1)), 1)})
            for s in rank.sort_values(ascending=False).head(50).index]
 
-
-# Fundamentals, fetched only for stocks that passed a price scan
-def pct(x):
-    return None if x is None else round(100 * x, 1)
-
-
-cache = {}
-
-
-def fundamentals(sym):
-    if sym not in cache:
-        try:
-            i = yf.Ticker(sym + ".NS").info
-        except Exception:
-            i = {}
-        roe, sales, profit = pct(i.get("returnOnEquity")), pct(i.get("revenueGrowth")), pct(i.get("earningsGrowth"))
-        debt = i.get("debtToEquity")                # Yahoo gives this as a percentage
-        margin = pct(i.get("profitMargins"))
-        if None in (roe, margin):
-            grade = "No data"
-        else:
-            finance = i.get("sector") == "Financial Services"
-            ok_debt = finance or debt is None or debt <= 150
-            growing = sales is None or sales >= 0
-            grade = "Strong" if roe >= 12 and margin >= 5 and growing and ok_debt else "Weak"
-        cache[sym] = {"Fund": grade, "ROE%": roe, "Margin%": margin, "Sales%": sales, "Profit%": profit}
-        time.sleep(0.5)
-    return cache[sym]
-
-
-for r in vcp + near + multi + ipo:
-    r.update(fundamentals(r["Symbol"]))
 
 os.makedirs("site", exist_ok=True)
 shutil.copy("index.html", "site/index.html")
