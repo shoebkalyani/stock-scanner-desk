@@ -43,7 +43,7 @@ def validate(frame: pd.DataFrame):
         raise ValueError(
             f"Refusing suspicious NSE response: {len(eligible)} EQ/BE rows, {eq_count} EQ"
         )
-    universe = eligible[["SYMBOL", "SERIES"]].sort_values("SYMBOL")
+    universe = eligible[["SYMBOL", "SERIES"]].rename(columns={"SYMBOL": "Symbol", "SERIES": "Series"}).sort_values("Symbol")
     return frame, universe
 
 
@@ -81,8 +81,8 @@ def main():
     # Keep full NSE master for IPO listing-date logic; use EQ/BE-only CSV for scans.
     master.to_csv(MASTER_PATH, index=False)
     universe.to_csv(UNIVERSE_PATH, index=False)
-    eq = int(universe["SERIES"].eq("EQ").sum())
-    be = int(universe["SERIES"].eq("BE").sum())
+    eq = int(universe["Series"].eq("EQ").sum())
+    be = int(universe["Series"].eq("BE").sum())
     print(f"Universe source: {source}; {len(universe)} symbols ({eq} EQ, {be} BE).")
 
 
