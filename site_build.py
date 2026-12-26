@@ -123,13 +123,15 @@ def fundamentals(sym):
             i = {}
         roe, sales, profit = pct(i.get("returnOnEquity")), pct(i.get("revenueGrowth")), pct(i.get("earningsGrowth"))
         debt = i.get("debtToEquity")                # Yahoo gives this as a percentage
-        if None in (roe, sales, profit):
+        margin = pct(i.get("profitMargins"))
+        if None in (roe, margin):
             grade = "No data"
         else:
             finance = i.get("sector") == "Financial Services"
-            low_debt = finance or (debt is not None and debt <= 100)
-            grade = "Strong" if roe >= 15 and sales >= 10 and profit >= 15 and low_debt else "Weak"
-        cache[sym] = {"Fund": grade, "ROE%": roe, "Sales%": sales, "Profit%": profit}
+            ok_debt = finance or debt is None or debt <= 150
+            growing = sales is None or sales >= 0
+            grade = "Strong" if roe >= 12 and margin >= 5 and growing and ok_debt else "Weak"
+        cache[sym] = {"Fund": grade, "ROE%": roe, "Margin%": margin, "Sales%": sales, "Profit%": profit}
         time.sleep(0.5)
     return cache[sym]
 
