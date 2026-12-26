@@ -12,7 +12,7 @@ CAPITAL = 1_000_000          # your trading capital in rupees
 RISK_PCT = 0.01              # capital risked per trade (1%)
 MAX_POSITION = 0.20          # max capital in one stock (20%)
 MIN_TURNOVER = 10e7          # Rs 10 crore average daily traded value
-UNIVERSE = "ind_nifty500list.csv"
+UNIVERSE = "nse_equity_universe.csv"
 
 
 def trend_ok(d):
