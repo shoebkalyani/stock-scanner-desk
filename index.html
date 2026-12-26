@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>My VCP Desk</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f5;--card:#fff;--ink:#17211b;--dim:#64706a;--line:#dfe4e0;--acc:#0b7a52;--bad:#b23a30}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101512;--card:#18201b;--ink:#e6ede8;--dim:#93a198;--line:#2b362f;--acc:#3ecf91;--bad:#ef7b70}}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button.on{border-color:var(--acc);color:var(--acc)}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td:nth-child(2),th:nth-child(2){text-align:left}tr{cursor:pointer}th{color:var(--dim)}
+svg{width:100%;height:220px}small{color:var(--dim)}
+</style></head><body><main>
+<h1>My VCP Desk</h1><small id="date">Loading…</small>
+<div class="row" id="stats"></div>
+<div class="row"><button data-t="vcp">VCP setups</button><button data-t="rs">RS leaders</button><button data-t="watch">Watchlist</button><input id="q" placeholder="Search symbol"></div>
+<div class="row"><label>Capital ₹ <input id="cap" type="number" value="1000000"></label><label>Risk % <input id="risk" type="number" value="1" step="0.25"></label></div>
+<div class="card" id="detail" hidden></div>
+<div class="wrap"><table id="tb"></table></div>
+<p><small>Educational tool, not investment advice. Free data can be delayed or wrong; verify on your broker’s chart.</small></p>
+</main><script>
+const $=i=>document.getElementById(i);let D,tab="vcp",W=[];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+W=load("watch",[]);for(const k of["cap","risk"]){$(k).value=load(k,$(k).value);$(k).oninput=()=>{save(k,$(k).value);draw();$("detail").hidden=true}}
+const qty=r=>r.Entry?Math.max(0,Math.floor(Math.min($("cap").value*$("risk").value/100/(r.Entry-r.Stop),$("cap").value*.2/r.Entry))):"";
+function rows(){const all=new Map([...D.rs,...D.vcp].map(r=>[r.Symbol,r]));
+ const l=tab=="watch"?W.map(s=>all.get(s)||{Symbol:s}):D[tab];
+ return l.filter(r=>r.Symbol.includes($("q").value.toUpperCase()))}
+function draw(){if(!D)return;
+ document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
+ const cols=tab=="vcp"?["Status","RS","Close","Contractions","Pivot","Entry","Stop","Risk%","Target_2R","Qty"]:["RS","Close","FromHigh%","Status","Pivot"];
+ const l=rows();
+ $("tb").innerHTML="<tr><th>★</th><th>Symbol</th>"+cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+
+ (l.map(r=>`<tr data-s="${r.Symbol}"><td class="star">${W.includes(r.Symbol)?"★":"☆"}</td><td><b>${r.Symbol}</b></td>${cols.map(c=>`<td>${(c=="Qty"?qty(r):r[c])??"–"}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length+2}">Nothing to show.</td></tr>`)}
+function show(s){const r=[...D.vcp,...D.rs].find(x=>x.Symbol==s);if(!r)return;
+ const a=r.chart,all=a.concat(r.Pivot||[],r.Stop||[]),lo=Math.min(...all),hi=Math.max(...all),y=v=>210-(v-lo)/(hi-lo||1)*200;
+ const line=(v,c)=>v?`<line x1="0" x2="600" y1="${y(v)}" y2="${y(v)}" stroke="var(--${c})" stroke-dasharray="5"/>`:"";
+ $("detail").hidden=false;$("detail").innerHTML=`<b>${s}</b> <small>last ${a.length} sessions · green dashes: pivot · red dashes: stop</small>
+ <svg viewBox="0 0 600 220" preserveAspectRatio="none"><polyline fill="none" stroke="var(--ink)" stroke-width="1.5" points="${a.map((v,i)=>i*600/(a.length-1)+","+y(v))}"/>${line(r.Pivot,"acc")}${line(r.Stop,"bad")}</svg>
+ <a style="color:var(--acc)" target="_blank" href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(s.replace(/[&-]/g,"_"))}">Open in TradingView</a>`;
+ $("detail").scrollIntoView({block:"nearest"})}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+$("q").oninput=draw;
+$("tb").onclick=e=>{const tr=e.target.closest("tr[data-s]");if(!tr)return;const s=tr.dataset.s;
+ if(e.target.className=="star"){W=W.includes(s)?W.filter(x=>x!=s):[...W,s];save("watch",W);draw()}else show(s)};
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{D=j;
+ $("date").textContent=`Data up to ${D.date} · ${D.scanned} stocks scanned`;
+ $("stats").innerHTML=`<div class="card">Nifty <b style="color:var(--${D.niftyOk?"acc":"bad"})">${D.niftyOk?"above":"below"} 50-day average</b></div><div class="card"><b>${D.breadth}%</b> of stocks above 50-day</div><div class="card"><b>${D.vcp.length}</b> VCP setups</div>`;
+ draw()}).catch(()=>$("date").textContent="No data yet. Run the scan workflow first.");
+</script></body></html>
