@@ -22,10 +22,14 @@ rank = pd.Series({s: v.rs_score(d.Close) for s, d in data.items()}).rank(pct=Tru
 above = sum(d.Close.iloc[-1] > d.Close.tail(50).mean() for d in data.values())
 
 
+def ohlc(d):
+    return d[["Open", "High", "Low", "Close"]].tail(90).astype(float).round(1).values.tolist()
+
+
 def item(s, extra):
     c = data[s].Close
     return {"Symbol": s[:-3], "RS": int(rank[s]), "Close": round(float(c.iloc[-1]), 1),
-            "chart": [round(float(x), 1) for x in c.tail(130)], **extra}
+            "chart": [round(float(x), 1) for x in c.tail(130)], "k": ohlc(data[s]), **extra}
 
 
 def liquid(d):
@@ -87,7 +91,7 @@ for i in range(0, len(ipos), 50):
         c = float(d.Close.iloc[-1])
         if age >= 20 and depth <= 0.40 and 0.90 * level <= c <= 1.05 * level:
             ipo.append({"Symbol": s[:-3], "Close": round(c, 1),
-                        "chart": [round(float(x), 1) for x in d.Close.tail(130)],
+                        "chart": [round(float(x), 1) for x in d.Close.tail(130)], "k": ohlc(d),
                         "Status": "BREAKOUT" if c > level else "NEAR",
                         "Pivot": round(level, 1), "Above%": round(100 * (c / level - 1), 1),
                         "BaseWeeks": round(age / 5), "Depth%": round(100 * depth)})
