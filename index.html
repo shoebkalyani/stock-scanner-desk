@@ -1,20 +1,50 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>My VCP Desk</title>
 <style>
-:root{color-scheme:light;--bg:#f6f7f5;--card:#fff;--ink:#17211b;--dim:#64706a;--line:#dfe4e0;--acc:#0b7a52;--bad:#b23a30}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101512;--card:#18201b;--ink:#e6ede8;--dim:#93a198;--line:#2b362f;--acc:#3ecf91;--bad:#ef7b70}}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}
-main{max-width:1000px;margin:auto;padding:16px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
-button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
-button.on{border-color:var(--acc);color:var(--acc)}
-.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}
-th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-td:nth-child(2),th:nth-child(2){text-align:left}tr{cursor:pointer}th{color:var(--dim)}
-svg{width:100%;height:220px}small{color:var(--dim)}
+:root{color-scheme:light;--bg:#f3f6f4;--card:#fff;--ink:#14201a;--dim:#5f6d65;--line:#dde5e0;--acc:#08794f;--bad:#b23a30;--soft:#e4f3ec}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c110e;--card:#151d18;--ink:#e8f0eb;--dim:#94a59a;--line:#27332c;--acc:#3ecf91;--bad:#ef7b70;--soft:#163326}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:20px 14px}
+h1{margin:0;font-size:26px}h1 span{color:var(--acc)}small{color:var(--dim)}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card b{display:block;font-size:24px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+button{cursor:pointer}button.on{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+input[type=number]{width:130px}#q{margin-left:auto}
+#detail{margin:10px 0}svg.big{width:100%;height:280px;margin:8px 0}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left;position:sticky;left:0;background:var(--card)}
+th{color:var(--dim);font-size:13px;cursor:pointer}tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}
+.tag{background:var(--soft);color:var(--acc);border-radius:999px;padding:2px 9px;font-weight:600}
+.star{color:#d99a00;font-size:18px}.empty{padding:36px;text-align:center}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef2f8;--card:#fff;--ink:#101b33;--dim:#5a6784;--line:#d9e0ee;--acc:#08785c;--soft:#e1f4ee}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1224;--card:#131d36;--ink:#e9eefb;--dim:#98a6c7;--line:#26345a;--acc:#41d9a8;--soft:#14393c}}
+body{font-family:"Instrument Sans",system-ui,sans-serif}
+header{position:relative;overflow:hidden;background:#101b3d;color:#fff;border-radius:20px;padding:34px 28px}
+header h1{font:700 clamp(30px,6vw,52px)/1.05 "Bricolage Grotesque",system-ui,sans-serif}
+header h1 span{color:inherit}header p{margin:8px 0 14px;max-width:34ch;color:#c5cff0}header small{color:#9fadd8}
+header h1,header p,header small{position:relative;z-index:1}
+header svg{position:absolute;right:0;top:0;width:55%;height:100%;opacity:.95}
+@media(max-width:650px){header svg{opacity:.2;width:100%}}
+#stats{gap:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#stats .card{border:0;border-radius:0;background:none;color:var(--dim)}
+#stats b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:28px;color:var(--ink)}
+.meter{height:6px;background:var(--line);border-radius:9px;margin-top:6px}.meter i{display:block;height:100%;background:var(--acc);border-radius:9px}
+button:hover{border-color:var(--acc)}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap,#detail{border-radius:16px;box-shadow:0 10px 30px -18px #101b3d66}
+th,td{padding:13px 12px}
 </style></head><body><main>
-<h1>My VCP Desk</h1><small id="date">Loading…</small>
+<header><svg viewBox="0 0 500 180" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+<path d="M0 40H430" stroke="#ffc857" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M0 150L60 40L130 140L200 41L255 106L305 42L342 76L373 43L396 60L415 44L445 34L490 8" fill="none" stroke="#41d9a8" stroke-width="3.5" stroke-linejoin="round"/></svg>
+<h1>My VCP Desk</h1><p>Strong stocks, tighter swings, one clear pivot.</p><small id="date">Loading…</small></header>
 <div class="row" id="stats"></div>
 <div class="row"><button data-t="vcp">VCP setups</button><button data-t="rs">RS leaders</button><button data-t="watch">Watchlist</button><input id="q" placeholder="Search symbol"></div>
 <div class="row"><label>Capital ₹ <input id="cap" type="number" value="1000000"></label><label>Risk % <input id="risk" type="number" value="1" step="0.25"></label></div>
@@ -30,25 +60,36 @@ const qty=r=>r.Entry?Math.max(0,Math.floor(Math.min($("cap").value*$("risk").val
 function rows(){const all=new Map([...D.rs,...D.vcp].map(r=>[r.Symbol,r]));
  const l=tab=="watch"?W.map(s=>all.get(s)||{Symbol:s}):D[tab];
  return l.filter(r=>r.Symbol.includes($("q").value.toUpperCase()))}
+const NAME={"FromHigh%":"From 52w high","Risk%":"Risk","Target_2R":"Target (2R)",RS:"RS rating",chart:"60-day trend"};
+let sortKey=null,dir=-1;
+function spark(a){if(!a)return"–";a=a.slice(-60);const lo=Math.min(...a),hi=Math.max(...a);
+ return `<svg width="100" height="28" viewBox="0 0 100 28"><polyline fill="none" stroke="var(--${a.at(-1)>=a[0]?"acc":"bad"})" stroke-width="1.5" points="${a.map((v,i)=>i*100/(a.length-1)+","+(26-(v-lo)/(hi-lo||1)*24))}"/></svg>`}
+function cell(r,c){if(c=="chart")return spark(r.chart);const v=c=="Qty"?qty(r):r[c];if(v==null||v==="")return"–";
+ if(c=="RS"||c=="Status")return `<span class="tag">${v}</span>`;
+ if(c.endsWith("%"))return v+"%";
+ return typeof v=="number"?v.toLocaleString("en-IN"):v}
 function draw(){if(!D)return;
  document.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));
- const cols=tab=="vcp"?["Status","RS","Close","Contractions","Pivot","Entry","Stop","Risk%","Target_2R","Qty"]:["RS","Close","FromHigh%","Status","Pivot"];
- const l=rows();
- $("tb").innerHTML="<tr><th>★</th><th>Symbol</th>"+cols.map(c=>`<th>${c}</th>`).join("")+"</tr>"+
- (l.map(r=>`<tr data-s="${r.Symbol}"><td class="star">${W.includes(r.Symbol)?"★":"☆"}</td><td><b>${r.Symbol}</b></td>${cols.map(c=>`<td>${(c=="Qty"?qty(r):r[c])??"–"}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length+2}">Nothing to show.</td></tr>`)}
+ const cols=tab=="vcp"?["chart","Status","RS","Close","Contractions","Pivot","Entry","Stop","Risk%","Target_2R","Qty"]:["chart","RS","Close","FromHigh%"];
+ let l=rows();if(sortKey)l=[...l].sort((a,b)=>dir*((a[sortKey]??-1e9)>(b[sortKey]??-1e9)?1:-1));
+ const empty=tab=="vcp"?'No stock passes every VCP rule today. Waiting is a position too.<br>See <b>RS leaders</b> for strong stocks to follow.':tab=="watch"?"Tap ☆ on any stock to add it here.":"No match.";
+ $("tb").innerHTML=l.length?`<thead><tr><th>★</th><th data-k="Symbol">Symbol</th>${cols.map(c=>`<th data-k="${c}">${NAME[c]||c}${sortKey==c?(dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>${l.map(r=>`<tr data-s="${r.Symbol}"><td class="star">${W.includes(r.Symbol)?"★":"☆"}</td><td><b>${r.Symbol}</b></td>${cols.map(c=>`<td>${cell(r,c)}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tr><td class="empty">${empty}</td></tr>`}
 function show(s){const r=[...D.vcp,...D.rs].find(x=>x.Symbol==s);if(!r)return;
- const a=r.chart,all=a.concat(r.Pivot||[],r.Stop||[]),lo=Math.min(...all),hi=Math.max(...all),y=v=>210-(v-lo)/(hi-lo||1)*200;
+ const a=r.chart,ma=a.map((_,i)=>i<49?null:a.slice(i-49,i+1).reduce((p,q)=>p+q)/50);
+ const all=a.concat(r.Pivot||[],r.Stop||[],ma.filter(Boolean)),lo=Math.min(...all),hi=Math.max(...all),y=v=>270-(v-lo)/(hi-lo||1)*260,x=i=>i*600/(a.length-1);
+ const path=(d,c,w)=>`<polyline fill="none" vector-effect="non-scaling-stroke" stroke="var(--${c})" stroke-width="${w}" points="${d.map((v,i)=>v==null?"":x(i)+","+y(v)).join(" ")}"/>`;
  const line=(v,c)=>v?`<line x1="0" x2="600" y1="${y(v)}" y2="${y(v)}" stroke="var(--${c})" stroke-dasharray="5"/>`:"";
- $("detail").hidden=false;$("detail").innerHTML=`<b>${s}</b> <small>last ${a.length} sessions · green dashes: pivot · red dashes: stop</small>
- <svg viewBox="0 0 600 220" preserveAspectRatio="none"><polyline fill="none" stroke="var(--ink)" stroke-width="1.5" points="${a.map((v,i)=>i*600/(a.length-1)+","+y(v))}"/>${line(r.Pivot,"acc")}${line(r.Stop,"bad")}</svg>
- <a style="color:var(--acc)" target="_blank" href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(s.replace(/[&-]/g,"_"))}">Open in TradingView</a>`;
- $("detail").scrollIntoView({block:"nearest"})}
+ $("detail").hidden=false;$("detail").innerHTML=`<div class="row"><b>${s}</b><span class="tag">RS ${r.RS}</span><span>₹${r.Close.toLocaleString("en-IN")}</span><button id="x" style="margin-left:auto">Close</button></div>
+ <small>Last ${a.length} sessions · high ₹${Math.max(...a)} · low ₹${Math.min(...a)} · solid: price · grey: 50-day average${r.Pivot?" · green dashes: pivot · red dashes: stop":""}</small>
+ <svg class="big" viewBox="0 0 600 280" preserveAspectRatio="none">${path(ma,"dim",1)}${path(a,"ink",2)}${line(r.Pivot,"acc")}${line(r.Stop,"bad")}</svg>
+ <a style="color:var(--acc)" target="_blank" href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(s.replace(/[&-]/g,"_"))}">Open full chart in TradingView ↗</a>`;
+ $("x").onclick=()=>$("detail").hidden=true;$("detail").scrollIntoView({behavior:"smooth",block:"nearest"})}
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
 $("q").oninput=draw;
-$("tb").onclick=e=>{const tr=e.target.closest("tr[data-s]");if(!tr)return;const s=tr.dataset.s;
+$("tb").onclick=e=>{const h=e.target.closest("th[data-k]");if(h){const k=h.dataset.k;if(k!="chart"){dir=sortKey==k?-dir:-1;sortKey=k;draw()}return}const tr=e.target.closest("tr[data-s]");if(!tr)return;const s=tr.dataset.s;
  if(e.target.className=="star"){W=W.includes(s)?W.filter(x=>x!=s):[...W,s];save("watch",W);draw()}else show(s)};
 fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{D=j;
  $("date").textContent=`Data up to ${D.date} · ${D.scanned} stocks scanned`;
- $("stats").innerHTML=`<div class="card">Nifty <b style="color:var(--${D.niftyOk?"acc":"bad"})">${D.niftyOk?"above":"below"} 50-day average</b></div><div class="card"><b>${D.breadth}%</b> of stocks above 50-day</div><div class="card"><b>${D.vcp.length}</b> VCP setups</div>`;
+ $("stats").innerHTML=`<div class="card">Nifty vs 50-day<b style="color:var(--${D.niftyOk?"acc":"bad"})">${D.niftyOk?"Above":"Below"}</b></div><div class="card">Stocks above 50-day<b>${D.breadth}%</b><div class="meter"><i style="width:${D.breadth}%"></i></div></div><div class="card">VCP setups<b>${D.vcp.length}</b></div><div class="card">Stocks scanned<b>${D.scanned}</b></div>`;
  draw()}).catch(()=>$("date").textContent="No data yet. Run the scan workflow first.");
 </script></body></html>
