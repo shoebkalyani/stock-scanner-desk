@@ -74,6 +74,7 @@ listed = pd.to_datetime(master["DATE OF LISTING"].str.strip(), format="%d-%b-%Y"
 recent = (master.SERIES.str.strip() == "EQ") & (listed >= pd.Timestamp.today() - pd.DateOffset(years=2))
 ipos = [s.strip() + ".NS" for s in master.SYMBOL[recent]]
 ipo = []
+ipo_data = {}
 for i in range(0, len(ipos), 50):
     batch = ipos[i:i + 50]
     raw = yf.download(batch, period="3y", auto_adjust=False, group_by="ticker", progress=False)
@@ -83,6 +84,7 @@ for i in range(0, len(ipos), 50):
         d = raw[s].dropna()
         if len(d) < 30 or not liquid(d):
             continue
+        ipo_data[s] = d
         old = d.High.iloc[5:-5]                      # ignore listing-week spikes
         level = float(old.max())
         pos = int(old.values.argmax())
@@ -120,3 +122,23 @@ with open("site/data.json", "w") as f:
                "vcp": sorted(vcp, key=lambda x: (x["Status"], -x["RS"])),
                "rs": leaders}, f, allow_nan=False)
 print("VCP:", len(vcp), "| Near 52w high:", len(near), "| Multi-year:", len(multi), "| IPO base:", len(ipo))
+
+# Price history of every liquid stock, for the Draw pattern tab
+def nums(x):
+    return [round(float(v), 2) for v in x]
+
+
+patterns = []
+for s, d in {**ipo_data, **data}.items():
+    if not liquid(d):
+        continue
+    c = d.Close
+    s50 = c.tail(50).mean()
+    up = c.iloc[-1] > s50 and (len(c) < 200 or s50 > c.tail(200).mean())
+    patterns.append({"s": s[:-3], "d": nums(c.tail(315)),
+                     "w": nums(c.resample("W-FRI").last().dropna().tail(325)),
+                     "k": ohlc(d), "up": bool(up),
+                     "dry": bool(d.Volume.tail(10).mean() < 0.85 * d.Volume.tail(50).mean())})
+with open("site/patterns.json", "w") as f:
+    json.dump({"date": str(nifty.index[-1].date()), "stocks": patterns}, f,
+              allow_nan=False, separators=(",", ":"))
