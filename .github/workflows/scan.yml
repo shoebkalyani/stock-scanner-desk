@@ -17,7 +17,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install yfinance pandas numpy
+      - run: pip install yfinance pandas numpy requests
+      - name: Refresh official NSE equity universe
+        run: python update_nse_universe.py
       - run: python site_build.py
       - uses: actions/upload-pages-artifact@v3
         with:
