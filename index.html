@@ -87,7 +87,7 @@ select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid va
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
 .hit{border-top:1px solid var(--line);padding:11px 2px;cursor:pointer}.line{display:flex;align-items:center;gap:8px}.line small{margin-left:auto}
 .cmp{width:100%;height:220px;margin-top:8px}.box a{color:var(--gold)}
-</style></head><body><main>
+</style><style>.disc{font-size:.74rem;font-style:italic;line-height:1.55;color:var(--dim)}.disc h4{font-size:.78rem}.disc p{margin:0 0 7px}</style><style>.pro{display:block;width:100%;max-width:720px;height:auto;margin:4px auto}.pro text{font-size:8.5px;fill:var(--dim)}.ohlc{font-size:.76rem;color:var(--dim);line-height:1.7}.ohlc b{color:var(--ink)}</style></head><body><main>
 <header><div><h1>NSE Stocks Scanner Desk</h1><div class="by">-by <b>Shoeb Kalyani</b></div><small id="date">Loading…</small></div><svg class="logo" viewBox="0 0 104 104" fill="none" role="img" aria-label="Stock Scanner Desk logo"><rect x="1" y="1" width="102" height="102" rx="22" fill="#0b0e14" stroke="#222a3a"/><circle cx="46" cy="46" r="30" stroke="#7fb0ff" stroke-width="5"/><path d="M69 69L87 87" stroke="#7fb0ff" stroke-width="9" stroke-linecap="round"/><path d="M34 42V66M46 34V60M58 26V50" stroke="#3ddc97" stroke-width="2.5" stroke-linecap="round"/><g fill="#3ddc97"><rect x="30" y="48" width="8" height="12" rx="1.5"/><rect x="42" y="40" width="8" height="13" rx="1.5"/><rect x="54" y="31" width="8" height="13" rx="1.5"/></g></svg></header>
 <div class="row" id="stats"></div>
 <nav class="tabs"><button data-t="vcp">VCP</button><button data-t="near">52W high</button><button data-t="multi">Multi-year</button><button data-t="ipo">IPO base</button><button data-t="rs">RS leaders</button><button id="drawTab">✎ Draw pattern</button><button data-t="watch">Watchlist</button></nav><div class="row"><input id="q" placeholder="Search symbol"></div>
@@ -101,13 +101,14 @@ select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid va
 <label>Minimum match<select id="min"><option value="60">60%</option><option value="70" selected>70%</option><option value="80">80%</option></select></label>
 </div>
 <div class="chips"><label><input type="checkbox" id="fup" checked> Uptrend only</label><label><input type="checkbox" id="fdry"> Volume drying</label><label><input type="checkbox" id="fnear"> Near breakout</label></div>
-<div class="chips"><button id="go" class="main">Scan stocks</button><button id="clr">Clear</button><input id="pname" placeholder="Pattern name" maxlength="24"><button id="psave">Save pattern</button></div>
+<div class="chips"><button id="go" class="main">Scan stocks</button><button id="clr">Clear</button><button id="up">⬆ Upload image</button><input type="file" id="file" accept="image/*" hidden><input id="pname" placeholder="Pattern name" maxlength="24"><button id="psave">Save pattern</button></div>
 <p class="hint" id="msg" aria-live="polite"></p><div id="res"></div></section>
 <div class="wrap"><table id="tb"></table></div>
 <section class="disc"><h4>Disclaimer</h4>
-<p>This scanner is for <b>education and observation only</b>. It picks stocks using price and volume patterns (technical analysis). It does not check a company’s business or finances, and a listed stock is not a recommendation to buy or sell.</p>
-<p>Treat each name as a stock to <b>watch and study</b>. Before considering it, check that the company has <b>good fundamentals</b>, such as steady profits, growing sales and manageable debt.</p>
-<p>Chart patterns can fail, and you can lose money. Data may be delayed or wrong, so verify it with your broker. Consult a SEBI-registered investment adviser if you need advice. You are responsible for your own decisions.</p></section>
+<p>This application is a rule-based technical screening tool provided solely for <b>educational and research purposes</b>. Its output is derived algorithmically from historical end-of-day price and volume data, including trend filters, relative strength ranking, volatility contraction and breakout criteria, and pattern-similarity scoring.</p>
+<p>No output, including any pivot, entry, stop-loss, target or match percentage, constitutes investment advice, a research recommendation, or a solicitation to buy or sell any security. A match score measures geometric similarity only and is not a probability of future performance. Fundamental, valuation, liquidity and event risks are not comprehensively assessed.</p>
+<p>Securities should only be observed and studied, with independent verification of sound fundamentals before any decision. Technical patterns are subject to failure, false breakouts, price gaps and slippage; past performance does not indicate future results. Data is sourced from third parties and may be delayed, adjusted or inaccurate.</p>
+<p>Investments in the securities market are subject to market risks, including loss of capital. Consult a SEBI-registered investment adviser. Users bear sole responsibility for their decisions.</p></section>
 </main><script>
 const $=i=>document.getElementById(i);let D,tab="vcp",W=[];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -135,26 +136,44 @@ function draw(){if(!D)return;
  let l=rows();if(sortKey)l=[...l].sort((a,b)=>dir*((a[sortKey]??-1e9)>(b[sortKey]??-1e9)?1:-1));
  const empty=tab=="vcp"?'No stock passes every VCP rule today. Waiting is a position too.<br>See <b>RS leaders</b> for strong stocks to follow.':tab=="watch"?"Tap ☆ on any stock to add it here.":"No match.";
  $("tb").innerHTML=l.length?`<thead><tr><th>★</th><th data-k="Symbol">Symbol</th>${cols.map(c=>`<th data-k="${c}">${NAME[c]||c}${sortKey==c?(dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>${l.map(r=>`<tr data-s="${r.Symbol}"><td class="star">${W.includes(r.Symbol)?"★":"☆"}</td><td class="sym"><b>${r.Symbol}</b><button type="button" class="cp" aria-label="Copy ${r.Symbol}" title="Copy">${COPY}</button></td>${cols.map(c=>`<td data-l="${NAME[c]||c}">${cell(r,c)}</td>`).join("")}</tr>`).join("")}</tbody>`:`<tr><td class="empty">${empty}</td></tr>`}
-function show(s){const r=[...D.vcp,...(D.multi||[]),...(D.near||[]),...(D.ipo||[]),...D.rs].find(x=>x.Symbol==s);if(!r)return;
+// consolidations: a high that is not closed above for at least 15 sessions
+function bases(k){const out=[];let i=10;
+ while(i<k.length-15){const top=k[i][1];
+  if(top<Math.max(...k.slice(i-10,i).map(x=>x[1]))){i++;continue}
+  let j=i+1;while(j<k.length&&k[j][3]<=top)j++;
+  const part=k.slice(i,j),low=Math.min(...part.map(x=>x[2]));
+  if(j-i>=15&&(top-low)/top<=.4&&part.every(x=>x[1]<=top*1.04)){out.push({i,j:Math.min(j,k.length-1),top,low,done:j<k.length});i=j}else i++}
+ return out}
+const vol=v=>v>=1e7?(v/1e7).toFixed(2)+"Cr":v>=1e5?(v/1e5).toFixed(2)+"L":(v/1e3).toFixed(1)+"K";
+function chart(full,pivot,stop,rs){
+ const off=Math.max(0,full.length-150),k=full.slice(off),n=k.length,W=360,R=318,w=R/n;
+ const ma=k.map((_,i)=>{const e=off+i;return e<49?null:full.slice(e-49,e+1).reduce((a,x)=>a+x[3],0)/50});
+ const vals=k.flatMap(x=>[x[1],x[2]]).concat(pivot||[],stop||[],ma.filter(Boolean)),lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.08||1;
+ const Y=v=>230-(v-lo+pad)/(hi-lo+2*pad)*225,X=i=>(i+.5)*w,vmax=Math.max(...k.map(x=>x[4]))||1;
+ let g="";
+ for(let t=0;t<5;t++){const v=lo+(hi-lo)*t/4;g+=`<path d="M0 ${Y(v)}H${R}" stroke="var(--line)" stroke-width=".5"/><text x="${R+4}" y="${Y(v)+3}">${Math.round(v).toLocaleString("en-IN")}</text>`}
+ const list=bases(k);
+ list.forEach((b,m)=>{const x=X(b.i),wd=X(b.j)-x,y=Y(b.top),h=Y(b.low)-y,now=!b.done,weeks=Math.round((b.j-b.i)/5),deep=Math.round(100*(1-b.low/b.top));
+  g+=`<rect x="${x}" y="${y}" width="${wd}" height="${h}" fill="var(--gold)" fill-opacity="${now?.12:.05}" stroke="var(--${now?"gold":"dim"})" ${now?"":'stroke-dasharray="2 3"'}/><text x="${x+2}" y="${Math.min(244,y+h+10)}" style="fill:var(--${now?"gold":"dim"});font-weight:700">B${m+1} · ${weeks}w · -${deep}%</text>`;
+  if(b.done)g+=`<path d="M${X(b.j)-4} ${Y(k[b.j][2])+11}h8l-4-7z" fill="var(--acc)"/>`});
+ k.forEach(([o,h,l,c,v],i)=>{const col=`var(--${c>=o?"acc":"bad"})`,x=X(i),t=Math.max(1,w*.6);
+  g+=`<path d="M${x} ${Y(h)}V${Y(l)}" stroke="${col}" stroke-width=".8"/><rect x="${x-t/2}" y="${Y(Math.max(o,c))}" width="${t}" height="${Math.max(.8,Math.abs(Y(o)-Y(c)))}" fill="${col}"/><rect x="${x-t/2}" y="${300-v/vmax*48}" width="${t}" height="${v/vmax*48}" fill="${col}" opacity=".5"/>`});
+ g+=`<polyline fill="none" stroke="var(--gold2)" stroke-width="1" points="${ma.map((v,i)=>v==null?"":X(i)+","+Y(v)).join(" ")}"/>`;
+ const level=(v,c,t)=>v?`<path d="M0 ${Y(v)}H${R}" stroke="var(--${c})" stroke-dasharray="6 4"/><rect x="2" y="${Y(v)-15}" width="${t.length*5.6+32}" height="13" rx="2" fill="var(--${c})"/><text x="6" y="${Y(v)-5}" style="fill:var(--bg);font-weight:700">${t} ₹${v.toLocaleString("en-IN")}</text>`:"";
+ g+=level(pivot,"gold","pivot")+level(stop,"bad","stop");
+ for(const i of[Math.round(n*.2),Math.round(n*.5),Math.round(n*.8)])g+=`<text x="${X(i)}" y="314" text-anchor="middle">${k[i][5]}</text>`;
+ const [o,h,l,c,v,date]=k[n-1],chg=(c/k[n-2][3]-1)*100,avg=k.slice(-51,-1).reduce((a,x)=>a+x[4],0)/Math.min(50,n-1);
+ return `<div class="ohlc"><b>${date.slice(0,5)}</b> O ${o} H ${h} L ${l} C <b>${c}</b> <b style="color:var(--${chg>=0?"acc":"bad"})">(${chg>=0?"+":""}${chg.toFixed(2)}%)</b><br>Vol <b>${vol(v)}</b> · Rel vol <b>${(v/(avg||1)).toFixed(2)}×</b>${rs!=null?` · RS <b>${rs}</b>`:""}</div>
+ <svg class="pro" viewBox="0 0 ${W} 318">${g}</svg>`}
+function show(s){const r=[...(D.ipo||[]),...D.vcp,...(D.multi||[]),...(D.near||[]),...D.rs].find(x=>x.Symbol==s);if(!r)return;
  const row=document.querySelector(`tr[data-s="${s}"]`);if(!row)return;
  const was=row.nextElementSibling?.className=="exp";document.querySelector("tr.exp")?.remove();if(was)return;
- const a=r.chart,ma=a.map((_,i)=>i<49?null:a.slice(i-49,i+1).reduce((p,q)=>p+q)/50);
- const all=a.concat(r.Pivot||[],r.Stop||[],ma.filter(Boolean)),lo=Math.min(...all),hi=Math.max(...all),y=v=>270-(v-lo)/(hi-lo||1)*260,x=i=>i*600/(a.length-1);
- const path=(d,c,w)=>`<polyline fill="none" vector-effect="non-scaling-stroke" stroke="var(--${c})" stroke-width="${w}" points="${d.map((v,i)=>v==null?"":x(i)+","+y(v)).join(" ")}"/>`;
- const line=(v,c)=>v?`<line x1="0" x2="600" y1="${y(v)}" y2="${y(v)}" stroke="var(--${c})" stroke-dasharray="5"/>`:"";
- const k=r.k;let plot=path(ma,"dim",1)+path(a,"ink",2),Y=y;
- if(k){const m=ma.slice(-k.length),v=k.flat().concat(r.Pivot||[],r.Stop||[],m.filter(Boolean)),mn=Math.min(...v),mx=Math.max(...v),w=600/k.length;
-  Y=p=>270-(p-mn)/(mx-mn||1)*260;
-  plot=k.map(([o,h,l,c],i)=>{const t=(i+.5)*w,col=`var(--${c>=o?"acc":"bad"})`;return `<path d="M${t} ${Y(h)}V${Y(l)}" stroke="${col}"/><rect x="${t-w*.35}" y="${Y(Math.max(o,c))}" width="${w*.7}" height="${Math.max(Math.abs(Y(o)-Y(c)),1)}" fill="${col}"/>`}).join("")
-  +`<polyline fill="none" vector-effect="non-scaling-stroke" stroke="var(--gold2)" points="${m.map((p,i)=>p==null?"":(i+.5)*w+","+Y(p)).join(" ")}"/>`}
- const level=(v,c)=>v?`<line x1="0" x2="600" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--${c})" stroke-width="1.5" stroke-dasharray="5"/>`:"";
  const exp=document.createElement("tr");exp.className="exp";
  exp.innerHTML=`<td colspan="${row.children.length}"><div></div></td>`;row.after(exp);
  const box=exp.querySelector("div");box.style.maxWidth=($("tb").parentNode.clientWidth-24)+"px";
- box.innerHTML=`<div class="row"><b>${s}</b>${r.RS!=null?`<span class="tag">RS ${r.RS}</span>`:""}<span>₹${r.Close.toLocaleString("en-IN")}</span><button id="x" style="margin-left:auto">Close</button></div>
- <small>Last ${k?k.length:a.length} sessions · high ₹${Math.max(...a)} · low ₹${Math.min(...a)} · light blue line: 50-day average${r.Pivot?" · amber dashes: pivot · red dashes: stop":""}</small>
- <svg class="big" viewBox="0 0 600 280" preserveAspectRatio="none">${plot}${level(r.Pivot,"amber")}${level(r.Stop,"bad")}</svg>
- <a style="color:var(--acc)" target="_blank" href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(s.replace(/[&-]/g,"_"))}">Open full chart in TradingView ↗</a>`;
+ box.innerHTML=`<div class="row"><b>${s}</b><span>₹${r.Close.toLocaleString("en-IN")}</span><button id="x" style="margin-left:auto">Close</button></div>
+ ${r.k&&r.k[0].length>5?chart(r.k,r.Pivot,r.Stop,r.RS):"<p>Run the scan workflow once to load the new chart data.</p>"}
+ <small>Light blue line: 50-day average · boxes: bases (length and depth) · arrows: breakouts · </small><a style="color:var(--gold)" target="_blank" href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(s.replace(/[&-]/g,"_"))}">TradingView ↗</a>`;
  box.querySelector("#x").onclick=()=>exp.remove();exp.scrollIntoView({behavior:"smooth",block:"nearest"})}
 document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
 $("q").oninput=draw;
@@ -208,7 +227,7 @@ async function scan(){
  $("msg").textContent=hits.length?`${hits.length} closest matches · data up to ${P.date}. Tap a stock to compare.`:"No match at this level. Lower the minimum match or remove a filter.";
  $("res").innerHTML=hits.map((h,i)=>`<div class="hit" data-i="${i}"><div class="line"><b>${h.s.s}</b><button class="cp" aria-label="Copy ${h.s.s}">${COPY}</button><span class="tag">${h.m}% match</span><small>₹${h.w.at(-1).toLocaleString("en-IN")}</small></div></div>`).join("")}
 function view(h){
- const k=h.tf=="d"&&h.n<=h.s.k.length?h.s.k.slice(-h.n):null,all=k?k.flat():h.w,lo=Math.min(...h.w),hi=Math.max(...h.w),mn=Math.min(...all),mx=Math.max(...all);
+ const k=h.tf=="d"&&h.n<=h.s.k.length?h.s.k.slice(-h.n):null,all=k?k.flatMap(x=>x.slice(0,4)):h.w,lo=Math.min(...h.w),hi=Math.max(...h.w),mn=Math.min(...all),mx=Math.max(...all);
  const Y=v=>210-(v-mn)/(mx-mn||1)*200,n=h.n,w=600/n,X=i=>(i+.5)*w;
  const body=k?k.map(([o,H,L,c],i)=>{const col=`var(--${c>=o?"acc":"bad"})`;return `<path d="M${X(i)} ${Y(H)}V${Y(L)}" stroke="${col}"/><rect x="${X(i)-w*.35}" y="${Y(Math.max(o,c))}" width="${w*.7}" height="${Math.max(1,Math.abs(Y(o)-Y(c)))}" fill="${col}"/>`}).join(""):`<polyline fill="none" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${h.w.map((v,i)=>X(i)+","+Y(v))}"/>`;
  const mine=unit(even(pts)).map((v,i)=>(w/2+i/(N-1)*(600-w))+","+Y(lo+v*(hi-lo)));
@@ -224,6 +243,33 @@ const keep=()=>{try{localStorage.setItem("patterns",JSON.stringify(saved))}catch
 $("psave").onclick=()=>{const n=$("pname").value.trim();if(!n||pts.length<5){$("msg").textContent="Draw a pattern and give it a name first.";return}saved[n]=pts;keep();chips();$("msg").textContent="Pattern saved on this device."};
 $("clr").onclick=()=>{pts=[];ink();$("res").innerHTML="";$("msg").textContent=""};
 $("go").onclick=scan;chips();
+// trace the price shape in a chart picture: coloured pixels if present, else whatever differs from the background
+function trace(img){
+ const W=600,H=Math.max(60,Math.min(900,Math.round(img.height*W/img.width))),cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const g=cv.getContext("2d",{willReadFrequently:true});g.fillStyle="#fff";g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H);
+ const d=g.getImageData(0,0,W,H).data,freq={};
+ for(let i=0;i<d.length;i+=16){const k=(d[i]>>4)+","+(d[i+1]>>4)+","+(d[i+2]>>4);freq[k]=(freq[k]||0)+1}
+ const bg=Object.keys(freq).sort((a,b)=>freq[b]-freq[a])[0].split(",").map(v=>v*16+8);
+ const hue=new Uint8Array(W*H),ink=new Uint8Array(W*H);let nh=0;
+ for(let p=0;p<W*H;p++){const r=d[p*4],gr=d[p*4+1],b=d[p*4+2];
+  if(Math.abs(r-bg[0])+Math.abs(gr-bg[1])+Math.abs(b-bg[2])>90){ink[p]=1;if(Math.max(r,gr,b)-Math.min(r,gr,b)>60){hue[p]=1;nh++}}}
+ const m=nh>300?hue:ink,skip=new Set();
+ for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)n+=m[y*W+x];if(n>W*.55)skip.add(y)}
+ const raw=[];
+ for(let x=0;x<W;x++){const ys=[];for(let y=0;y<H;y++)if(m[y*W+x]&&!skip.has(y))ys.push(y);
+  if(ys.length&&ys.length<H*.8)raw.push([x,ys[ys.length>>1]])}
+ if(raw.length<40||raw.at(-1)[0]-raw[0][0]<150)return null;
+ const sm=raw.map((p,i)=>{const n=raw.slice(Math.max(0,i-3),i+4).map(q=>q[1]).sort((a,b)=>a-b);return[p[0],n[n.length>>1]]});
+ const x0=sm[0][0],x1=sm.at(-1)[0],lo=Math.min(...sm.map(p=>p[1])),hi=Math.max(...sm.map(p=>p[1]));
+ return sm.map(p=>[20+(p[0]-x0)/(x1-x0)*560,20+(hi-p[1])/(hi-lo||1)*220])}
+$("up").onclick=()=>$("file").click();
+$("file").onchange=()=>{const f=$("file").files[0];$("file").value="";if(!f)return;
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onerror=()=>{URL.revokeObjectURL(url);$("msg").textContent="This picture could not be opened. Use a PNG or JPG."};
+ img.onload=()=>{URL.revokeObjectURL(url);const t=trace(img);$("res").innerHTML="";
+  if(!t){$("msg").textContent="No clear price shape found. Crop the picture to the chart only and try again.";return}
+  pts=t;ink();$("msg").textContent="Shape traced above. If it matches your picture, tap Scan stocks. If not, crop the picture or draw it yourself."};
+ img.src=url};
 const others=()=>[document.querySelector(".wrap"),$("q").parentNode];
 $("drawTab").onclick=()=>{panel.hidden=false;others().forEach(x=>x.hidden=true);$("detail").hidden=true;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.id=="drawTab"))};
 document.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{panel.hidden=true;others().forEach(x=>x.hidden=false);$("drawTab").classList.remove("on")}));

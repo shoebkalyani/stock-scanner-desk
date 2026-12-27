@@ -23,7 +23,10 @@ above = sum(d.Close.iloc[-1] > d.Close.tail(50).mean() for d in data.values())
 
 
 def ohlc(d):
-    return d[["Open", "High", "Low", "Close"]].tail(90).astype(float).round(1).values.tolist()
+    """Last 200 sessions as [open, high, low, close, volume, date]."""
+    t = d.tail(200)
+    return [[round(float(o), 1), round(float(h), 1), round(float(l), 1), round(float(c), 1), int(v), x.strftime("%d/%m/%y")]
+            for x, o, h, l, c, v in zip(t.index, t.Open, t.High, t.Low, t.Close, t.Volume)]
 
 
 def item(s, extra):
